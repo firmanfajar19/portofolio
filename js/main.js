@@ -1,62 +1,106 @@
-(() => {
-  const nav = document.querySelector(".nav");
-  const toggle = document.getElementById("nav-toggle");
-  const menu = document.getElementById("nav-menu");
-  const year = document.getElementById("year");
+(function () {
+  'use strict';
 
-  if (year) year.textContent = String(new Date().getFullYear());
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-  const onScroll = () => {
-    if (!nav) return;
-    nav.classList.toggle("is-scrolled", window.scrollY > 8);
+  // Payment simulation
+  var checks = {
+    twice: {
+      title: 'Tap Pay twice',
+      steps: [['First tap', 'payment sent'], ['Second tap', 'same payment, ignored'], ['Balance', 'Rp 350.000']],
+      result: 'Charged once'
+    },
+    tabs: {
+      title: 'Delete it from an old tab',
+      steps: [['Tab 1', 'payment submitted'], ['Tab 2, out of date', 'asks to delete it'], ['Payment record', 'still there']],
+      result: 'Delete refused'
+    },
+    offline: {
+      title: 'Cut the connection',
+      steps: [['Payment', 'sent, no reply'], ['Status check', 'payment failed'], ['Balance', 'Rp 500.000']],
+      result: 'No money lost'
+    }
   };
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  var log = document.getElementById('log');
+  var tried = { twice: true };
 
-  if (toggle && menu) {
-    const setMenuOpen = (open) => {
-      menu.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    };
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
 
-    const isMenuOpen = () => menu.classList.contains("is-open");
+  function pair(tag, left, right, leftTag, className) {
+    var node = el(tag, '', className);
+    node.append(el(leftTag, left), el('span', right));
+    return node;
+  }
 
-    toggle.addEventListener("click", () => setMenuOpen(!isMenuOpen()));
-
-    menu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => setMenuOpen(false));
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && isMenuOpen()) {
-        setMenuOpen(false);
-        toggle.focus();
-      }
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!isMenuOpen()) return;
-      if (menu.contains(event.target) || toggle.contains(event.target)) return;
-      setMenuOpen(false);
+  function press(buttons, active) {
+    buttons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button === active));
     });
   }
 
-  const revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    revealEls.forEach((el) => io.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add("is-visible"));
+  var checkButtons = document.querySelectorAll('[data-check]');
+  checkButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var check = checks[button.dataset.check];
+      var list = el('ol');
+      check.steps.forEach(function (step) { list.append(pair('li', step[0], step[1], 'span')); });
+      log.replaceChildren(
+        pair('p', check.title, 'Rp 150.000', 'b', 'log-title'),
+        list,
+        el('p', check.result, 'log-result')
+      );
+      log.parentNode.classList.add('run');
+      press(checkButtons, button);
+
+      tried[button.dataset.check] = true;
+      var count = Object.keys(tried).length;
+      document.getElementById('count').textContent =
+        count === 3 ? 'All 3 checks passed' : count + ' of 3 checks tried';
+      document.getElementById('done').hidden = count < 3;
+    });
+  });
+
+  // Demo videos load only when asked for; the Drive link below stays as the fallback
+  document.querySelectorAll('.demo').forEach(function (demo) {
+    var play = el('button', demo.dataset.label, 'play');
+    play.type = 'button';
+    play.addEventListener('click', function () {
+      var frame = el('iframe');
+      frame.src = demo.dataset.embed;
+      frame.title = demo.dataset.title;
+      frame.allow = 'autoplay; encrypted-media; fullscreen';
+      frame.referrerPolicy = 'origin';
+      demo.replaceChildren(frame);
+      frame.focus();
+    });
+    demo.append(play);
+  });
+
+  // Tool picker
+  var picker = document.getElementById('picker');
+  var tools = picker.querySelector('.tools');
+  var slips = Array.from(document.querySelectorAll('[data-tools]'));
+  var used = slips.map(function (slip) { return slip.dataset.tools.split(', '); });
+
+  function pick(button) {
+    var tool = button && button.textContent;
+    press(tools.childNodes, button);
+    slips.forEach(function (slip, i) { slip.classList.toggle('used', used[i].includes(tool)); });
   }
+
+  new Set(used.flat()).forEach(function (tool) {
+    var button = el('button', tool);
+    button.type = 'button';
+    button.addEventListener('click', function () {
+      pick(button.getAttribute('aria-pressed') === 'true' ? null : button);
+    });
+    tools.append(button);
+  });
+  pick(tools.firstChild);
+  picker.hidden = false;
 })();
