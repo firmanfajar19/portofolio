@@ -1,13 +1,13 @@
 # QA Engineer Portfolio
 
-Personal portfolio for **Firman Fajar Kurniawan** — QA Engineer with 8+ years in E-commerce and payment systems.
+Personal portfolio for **Firman Fajar Kurniawan** — QA Engineer with 9 years in e-commerce and payment systems.
 
 **Live:** https://firmanfajar19.github.io/portofolio/
 
 ## Stack
 
 - Vanilla **HTML / CSS / JS** — no build step, no framework, no Tailwind
-- Google Fonts: Space Grotesk (display), Inter (body), JetBrains Mono (labels)
+- Google Fonts: Archivo (headings and body), DM Mono (receipts and dates)
 - Design system tokens in `css/style.css` (`:root`)
 
 ## Sections
@@ -16,11 +16,12 @@ Single page (`index.html`). Navigation uses anchors:
 
 | Anchor | Content |
 |--------|---------|
-| `#about` | What I do, domains, beyond testing |
-| `#skills` | Automation, methodology, performance, API, data, CI/CD |
+| `#try` | Payment simulation: three ways to break a payment |
+| `#about` | Payment methods tested |
 | `#projects` | Appium/Playwright demos + GitHub projects |
-| `#experience` | Bluesky Tech → Catalyst → Tiket.com → Elevenia + education |
-| `#contact` | LinkedIn, GitHub, Email, CV download |
+| `#experience` | Monitpay → Bluesky Tech → Catalyst → Tiket.com → Elevenia + education, with a tool picker |
+| `#skills` | Other tools, photography |
+| `#contact` | Email, LinkedIn, GitHub, CV download |
 
 `experience.html`, `projects.html`, `skills.html`, and `contact.html` are redirect stubs to the matching anchors (old multipage URLs).
 
@@ -39,8 +40,8 @@ Single page (`index.html`). Navigation uses anchors:
 │   ├── og-cover.png    # 1200×630 social preview used by og:image / twitter:image
 │   └── Firman-Fajar-Kurniawan-QA-CV.pdf
 ├── css/style.css       # Design tokens + layout
-├── js/main.js          # Mobile nav + scroll reveal + footer year
-└── images/profile.jpg  # Unused (hero uses a QA console panel, not a photo)
+├── js/main.js          # Payment simulation, demo videos, tool picker, footer year
+└── images/profile.jpg  # Unused (hero uses a printed receipt, not a photo)
 ```
 
 ## Run locally
@@ -66,7 +67,7 @@ No workflow file; Pages is enabled on the GitHub repo.
 
 ## Video demos
 
-Google Drive embeds must use the **file preview** URL:
+The player loads when a visitor presses Play. Google Drive embeds must use the **file preview** URL:
 
 ```
 https://drive.google.com/file/d/{FILE_ID}/preview
